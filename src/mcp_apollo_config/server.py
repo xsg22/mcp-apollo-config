@@ -17,7 +17,7 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener
 from mcp.server.fastmcp import FastMCP
 
 
-SERVER_INFO = {"name": "mcp-apollo-config", "version": "0.1.1"}
+SERVER_INFO = {"name": "mcp-apollo-config", "version": "0.1.2"}
 LOG_LEVEL_ORDER = {"DEBUG": 10, "INFO": 20, "WARN": 30, "ERROR": 40}
 CURRENT_LOG_LEVEL = LOG_LEVEL_ORDER["WARN"]
 CURRENT_DEBUG_HTTP = False

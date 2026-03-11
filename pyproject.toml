@@ -4,20 +4,22 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mcp-apollo-config"
-version = "0.1.1"
+version = "0.1.2"
 description = "MCP server for Apollo Config Center with portal session authentication"
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "MIT" }
+license = "MIT"
 authors = [
-  { name = "mcp-apollo-config contributors" }
+    { name = "xsg22" },
 ]
 dependencies = [
   "mcp>=1.0.0",
 ]
 
 [project.urls]
-Homepage = "https://github.com/apolloconfig/apollo"
+Homepage = "https://github.com/xsg22/mcp-apollo-config"
+Repository = "https://github.com/xsg22/mcp-apollo-config"
+Issues = "https://github.com/xsg22/mcp-apollo-config/issues"
 
 [project.scripts]
 mcp-apollo-config = "mcp_apollo_config.server:main"
