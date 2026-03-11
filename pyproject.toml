@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mcp-apollo-config"
+version = "0.1.0"
+description = "MCP server for Apollo Config Center with portal session authentication"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "mcp-apollo-config contributors" }
+]
+dependencies = [
+  "mcp>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/apolloconfig/apollo"
+
+[project.scripts]
+mcp-apollo-config = "mcp_apollo_config.server:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
