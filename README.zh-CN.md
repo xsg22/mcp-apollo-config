@@ -2,8 +2,6 @@
 
 基于 **Apollo Portal 账号密码登录** 的 MCP 插件，底层使用 **FastMCP** 实现。
 
-PyPI 包名：`mcp-apollo-config`
-
 ## 安装
 
 ```bash
@@ -21,7 +19,7 @@ pip install -e .
 插件流程：
 
 1. 调用 `POST /signin` 登录
-2. 获取 `SESSION` Cookie
+2. 获取登录会话 Cookie（`SESSION` 或 `JSESSIONID`）
 3. 使用管理接口 `/apps/{appId}/envs/{env}/...`
 
 不依赖 OpenAPI token。

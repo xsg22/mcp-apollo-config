@@ -2,8 +2,6 @@
 
 MCP server for Apollo Config Center using **portal username/password login**, implemented with **FastMCP**.
 
-PyPI package: `mcp-apollo-config`
-
 ## Install
 
 ```bash
@@ -21,7 +19,7 @@ pip install -e .
 The plugin authenticates by portal session:
 
 1. `POST /signin` with username/password
-2. Receives `SESSION` cookie
+2. Receives login session cookie (`SESSION` or `JSESSIONID`)
 3. Uses portal management APIs under `/apps/{appId}/envs/{env}/...`
 
 No OpenAPI token is required.

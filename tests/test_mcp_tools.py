@@ -28,6 +28,7 @@ class MockApolloState:
     username: str = "test-user"
     password: str = "test-pass"
     session_cookie: str = "mock-session-id"
+    session_cookie_name: str = "SESSION"
     app_id: str = "demo-app"
     env: str = "DEV"
     cluster: str = "default"
@@ -86,7 +87,7 @@ class MockApolloHandler(BaseHTTPRequestHandler):
 
     def _has_valid_session(self) -> bool:
         cookie_header = self.headers.get("Cookie", "")
-        expected = f"SESSION={self.state.session_cookie}"
+        expected = f"{self.state.session_cookie_name}={self.state.session_cookie}"
         return expected in cookie_header
 
     def _parse_path(self):
@@ -114,7 +115,10 @@ class MockApolloHandler(BaseHTTPRequestHandler):
             and login_submit == DEFAULT_LOGIN_SUBMIT
         ):
             self.send_response(302)
-            self.send_header("Set-Cookie", f"SESSION={self.state.session_cookie}; Path=/; HttpOnly")
+            self.send_header(
+                "Set-Cookie",
+                f"{self.state.session_cookie_name}={self.state.session_cookie}; Path=/; HttpOnly",
+            )
             self.send_header("Location", "/")
             self.end_headers()
             return
@@ -357,6 +361,19 @@ class ApolloMcpToolTests(unittest.TestCase):
             payload = json.loads(result["content"][0]["text"])
             self.assertEqual(payload["item"]["key"], "new.key")
             self.assertEqual(payload["item"]["value"], "{\"a\": 1}")
+
+    def test_login_with_jsessionid_cookie(self):
+        with MockApolloServer() as mock_server:
+            mock_server.state.session_cookie_name = "JSESSIONID"
+            config = _build_config(mock_server.url, "readonly")
+            client = ApolloPortalSessionClient(config)
+            result = handle_tool_call(
+                {"name": "apollo_get_key", "arguments": {"key": "demo.key"}},
+                config,
+                client,
+            )
+            payload = json.loads(result["content"][0]["text"])
+            self.assertEqual(payload["item"]["value"], "demo-value")
 
 
 class FastMcpServerTests(unittest.TestCase):

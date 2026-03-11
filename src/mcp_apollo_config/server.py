@@ -17,11 +17,12 @@ from urllib.request import HTTPCookieProcessor, Request, build_opener
 from mcp.server.fastmcp import FastMCP
 
 
-SERVER_INFO = {"name": "mcp-apollo-config", "version": "0.1.0"}
+SERVER_INFO = {"name": "mcp-apollo-config", "version": "0.1.1"}
 LOG_LEVEL_ORDER = {"DEBUG": 10, "INFO": 20, "WARN": 30, "ERROR": 40}
 CURRENT_LOG_LEVEL = LOG_LEVEL_ORDER["WARN"]
 CURRENT_DEBUG_HTTP = False
 DEFAULT_LOGIN_SUBMIT = "\u767b\u5f55"  # Default login button label in Chinese.
+SUPPORTED_SESSION_COOKIE_NAMES = {"SESSION", "JSESSIONID"}
 
 
 class ApolloHttpError(Exception):
@@ -114,10 +115,11 @@ class PortalSessionHttpClient:
                 full_url = f"{full_url}?{urlencode(normalized)}"
         return full_url
 
-    def _session_cookie(self) -> str | None:
+    def _session_cookie(self) -> tuple[str, str] | None:
         for cookie in self.cookie_jar:
-            if cookie.name.upper() == "SESSION" and cookie.value:
-                return cookie.value
+            cookie_name = cookie.name.upper()
+            if cookie_name in SUPPORTED_SESSION_COOKIE_NAMES and cookie.value:
+                return cookie_name, cookie.value
         return None
 
     def _has_session_cookie(self) -> bool:
@@ -173,9 +175,16 @@ class PortalSessionHttpClient:
 
         session_cookie = self._session_cookie()
         if not session_cookie:
-            raise RuntimeError("Portal login failed: SESSION cookie not found.")
+            expected = "/".join(sorted(SUPPORTED_SESSION_COOKIE_NAMES))
+            raise RuntimeError(f"Portal login failed: session cookie not found. Expected one of: {expected}.")
 
-        log_event("INFO", "Portal login succeeded", sessionCookieLength=len(session_cookie))
+        cookie_name, cookie_value = session_cookie
+        log_event(
+            "INFO",
+            "Portal login succeeded",
+            sessionCookieName=cookie_name,
+            sessionCookieLength=len(cookie_value),
+        )
 
     def request(
         self,
